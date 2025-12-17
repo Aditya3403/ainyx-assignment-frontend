@@ -2,11 +2,32 @@
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronRight, ChevronUp, Ellipsis, Plus, Search } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchApps } from "@/api/mockApi";
+import { useAppStore } from "@/store/useAppStore";
 
 export default function TopBar() {
   const [ishide, setIsHide] = useState(true);
+  const selectedAppId = useAppStore((s) => s.selectedAppId)
+  const setSelectedAppId = useAppStore((s) => s.setSelectedAppId);
+  const { data: apps, isLoading, isError } = useQuery({
+    queryKey: ["apps"],
+    queryFn: fetchApps,
+  });
+
   return (
     <header className="h-14 bg-transparent flex items-center px-3 gap-4">
+       {isLoading && (
+            <div className="absolute top-14 left-0 text-white text-sm">
+                Loading apps...
+            </div>
+        )}
+
+        {isError && (
+            <div className="absolute top-14 left-0 text-red-500 text-sm">
+                Failed to load apps
+            </div>
+        )}
       <div className="relative">
         <div className="bg-black w-[400px] flex justify-between gap-2 px-3 py-2 rounded-md cursor-pointer border border-white/10">
           <div className="w-[200px] flex items-center justify-around">
@@ -15,7 +36,7 @@ export default function TopBar() {
                 S
             </div>
             <span className="text-sm text-white">
-                supertokens-golang
+                {selectedAppId}
             </span>
           </div>
           <div className="w-[150px] flex items-center justify-end">
@@ -42,7 +63,7 @@ export default function TopBar() {
 
        {/* Dropdown */}
        {ishide ? 
-            <div className="hidden absolute top-14 left-0 w-[400px] bg-black border border-white/10 rounded-md p-3 shadow-xl z-100">
+            <div className="hidden absolute top-14 left-0 w-[400px] bg-black border border-white/10 rounded-md p-3 shadow-xl z-[100]">
                 <div className="text-md text-white mb-3">
                     Application
                 </div>
@@ -66,31 +87,23 @@ export default function TopBar() {
 
                 {/* App list */}
                 <div className="space-y-1">
-                    {[
-                    "supertokens-golang",
-                    "supertokens-java",
-                    "supertokens-python",
-                    "supertokens-ruby",
-                    "supertokens-go",
-                    ].map((app) => (
-                    <div
+                    {apps?.map((app) => (
+                        <div
                         key={app}
+                        onClick={() => setSelectedAppId(app)}
                         className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-white/10 text-sm text-white cursor-pointer"
-                    >
-
-                        <div className="w-8 h-8 rounded bg-indigo-500/80 flex-shrink-0" />
-
+                        >
+                        <div className="w-8 h-8 rounded bg-indigo-500/80" />
                         <span className="flex-1 truncate">{app}</span>
-
-                        <ChevronRight className="w-4 h-4 text-white/50 flex-shrink-0" />
-                    </div>
+                        <ChevronRight className="w-4 h-4 text-white/50" />
+                        </div>
                     ))}
                 </div>
             </div> 
 
             :
 
-            <div className="absolute top-14 left-0 w-[400px] bg-black border border-white/10 rounded-md p-3 shadow-xl z-100">
+            <div className="absolute top-14 left-0 w-[400px] bg-black border border-white/10 rounded-md p-3 shadow-xl z-[100]">
                 <div className="text-md text-white mb-3">
                     Application
                 </div>
@@ -112,25 +125,18 @@ export default function TopBar() {
                     </button>
                 </div>
 
-                {/* App list */}
+                 {/* App list */}
                 <div className="space-y-1">
-                    {[
-                    "supertokens-golang",
-                    "supertokens-java",
-                    "supertokens-python",
-                    "supertokens-ruby",
-                    "supertokens-go",
-                    ].map((app) => (
-                    <div
+                    {apps?.map((app) => (
+                        <div
                         key={app}
+                        onClick={() => setSelectedAppId(app)}
                         className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-white/10 text-sm text-white cursor-pointer"
-                    >
-                        <div className="w-8 h-8 rounded bg-indigo-500/80 flex-shrink-0" />
-
+                        >
+                        <div className="w-8 h-8 rounded bg-indigo-500/80" />
                         <span className="flex-1 truncate">{app}</span>
-
-                        <ChevronRight className="w-4 h-4 text-white/50 flex-shrink-0" />
-                    </div>
+                        <ChevronRight className="w-4 h-4 text-white/50" />
+                        </div>
                     ))}
                 </div>
             </div>
